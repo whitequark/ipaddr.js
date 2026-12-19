@@ -384,6 +384,14 @@ describe('ipaddr', () => {
         equal(IPv6.isValid('::ffff:300.168.1.1'), false);
         equal(IPv6.isValid('::ffff:300.168.1.1:0'), false);
         equal(IPv6.isValid('::ffff:222.1.41.9000'), false);
+        // the dotted part is decimal, as for inet_pton(AF_INET6)
+        equal(IPv6.isValid('::ffff:0.0.0.0'), true);
+        equal(IPv6.isValid('::ffff:255.255.255.255'), true);
+        equal(IPv6.isValid('::ffff:0177.0.0.1'), false);
+        equal(IPv6.isValid('::ffff:127.0.0.01'), false);
+        equal(IPv6.isValid('::ffff:08.0.0.1'), false);
+        equal(IPv6.isValid('::ffff:0x7f.0.0.1'), false);
+        equal(IPv6.isValid('1::192.0.2.0x1'), false);
         equal(IPv6.isValid('2001:db8::F53A::1'), false);
         equal(IPv6.isValid('fe80::wtf'), false);
         equal(IPv6.isValid('fe80::%'), false);
