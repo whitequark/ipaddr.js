@@ -1,7 +1,7 @@
 import { ok, doesNotThrow, throws, equal, deepEqual } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { IPv4, IPv6, parseCIDR, parse, process, isValid, subnetMatch, fromByteArray } from '../lib/ipaddr.js';
+import { IPv4, IPv6, parseCIDR, parse, process, isValid, isValidCIDR, subnetMatch, fromByteArray } from '../lib/ipaddr.js';
 
 describe('ipaddr', () => {
 
@@ -121,7 +121,7 @@ describe('ipaddr', () => {
 
     it('parses CIDR reversible', () => {
         equal(parseCIDR('1.2.3.4/24').toString(), '1.2.3.4/24');
-        equal(parseCIDR('::1%zone/24').toString(), '::1%zone/24');
+        equal(parseCIDR('::1/24').toString(), '::1/24');
     })
 
     it('parses IPv4 CIDR correctly', () => {
@@ -317,7 +317,6 @@ describe('ipaddr', () => {
         equal(parse('fe80::1%en_0').zoneId, 'en_0');
         equal(parse('fe80::1%a~b').zoneId, 'a~b');
         equal(parse('::ffff:192.168.1.1%eth0.100').toString(), '::ffff:c0a8:101%eth0.100');
-        equal(parseCIDR('fe80::1%eth0.100/64').toString(), 'fe80::1%eth0.100/64');
         equal(IPv6.isValid('fe80::1%eth0.100'), true);
         equal(IPv6.isValid('fe80::1%eth 0'), false);
         equal(IPv6.isValid('fe80::1%'), false);
@@ -422,7 +421,7 @@ describe('ipaddr', () => {
 
     it('validates IPv6 addresses in CIDR notation', () => {
         equal(IPv6.isValidCIDR('::/0'), true);
-        equal(IPv6.isValidCIDR('2001:db8:F53A::1%z/64'), true);
+        equal(IPv6.isValidCIDR('2001:db8:F53A::1/64'), true);
         equal(IPv6.isValidCIDR('2001:db8:F53A::1/-1'), false);
         equal(IPv6.isValidCIDR('2001:db8:F53A::1'), false);
         equal(IPv6.isValidCIDR('2001:db8:F53A::1/129'), false);
@@ -491,6 +490,21 @@ describe('ipaddr', () => {
         equal(addr.match(addr, 128), true);
     })
 
+    it('rejects zone IDs in IPv6 CIDR ranges', () => {
+        for (const range of ['fe80::1%eth0/128', 'fe80::1%eth0.100/64', '::ffff:192.0.2.1%1/96']) {
+            throws(() => IPv6.parseCIDR(range));
+            throws(() => parseCIDR(range));
+            equal(IPv6.isValidCIDR(range), false);
+            equal(isValidCIDR(range), false);
+        }
+        throws(() => IPv6.networkAddressFromCIDR('fe80::1%eth0/64'));
+        throws(() => IPv6.broadcastAddressFromCIDR('fe80::1%eth0/64'));
+    })
+
+    it('matches a zoned IPv6 address against a range without a zone ID', () => {
+        equal(parse('fe80::1%eth0').match(parseCIDR('fe80::/64')), true);
+    })
+
     it('parses IPv6 CIDR correctly', () => {
         let addr = IPv6.parse('2001:db8:f53a::1');
         equal(addr.match(IPv6.parseCIDR('::/0')), true);
@@ -498,9 +512,7 @@ describe('ipaddr', () => {
         equal(addr.match(IPv6.parseCIDR('2001:db8:f53b::1:1/48')), false);
         equal(addr.match(IPv6.parseCIDR('2001:db8:f531::1:1/44')), true);
         equal(addr.match(IPv6.parseCIDR('2001:db8:f500::1/40')), true);
-        equal(addr.match(IPv6.parseCIDR('2001:db8:f500::1%z/40')), true);
         equal(addr.match(IPv6.parseCIDR('2001:db9:f500::1/40')), false);
-        equal(addr.match(IPv6.parseCIDR('2001:db9:f500::1%z/40')), false);
         equal(addr.match(IPv6.parseCIDR('2001:db8:f53a::1/128')), true);
         throws(() => {
             IPv6.parseCIDR('2001:db8:f53a::1');
@@ -794,9 +806,7 @@ describe('ipaddr', () => {
         equal(IPv6.networkAddressFromCIDR('2001:db8:f53b::1:1/48'), '2001:db8:f53b::');
         equal(IPv6.networkAddressFromCIDR('2001:db8:f531::1:1/44'), '2001:db8:f530::');
         equal(IPv6.networkAddressFromCIDR('2001:db8:f500::1/40'),   '2001:db8:f500::');
-        equal(IPv6.networkAddressFromCIDR('2001:db8:f500::1%z/40'), '2001:db8:f500::');
         equal(IPv6.networkAddressFromCIDR('2001:db9:f500::1/40'),   '2001:db9:f500::');
-        equal(IPv6.networkAddressFromCIDR('2001:db9:f500::1%z/40'), '2001:db9:f500::');
         equal(IPv6.networkAddressFromCIDR('2001:db8:f53a::1/128'),  '2001:db8:f53a::1');
     })
 
@@ -806,9 +816,7 @@ describe('ipaddr', () => {
         equal(IPv6.broadcastAddressFromCIDR('2001:db8:f53b::1:1/48'), '2001:db8:f53b:ffff:ffff:ffff:ffff:ffff');
         equal(IPv6.broadcastAddressFromCIDR('2001:db8:f531::1:1/44'), '2001:db8:f53f:ffff:ffff:ffff:ffff:ffff');
         equal(IPv6.broadcastAddressFromCIDR('2001:db8:f500::1/40'),   '2001:db8:f5ff:ffff:ffff:ffff:ffff:ffff');
-        equal(IPv6.broadcastAddressFromCIDR('2001:db8:f500::1%z/40'), '2001:db8:f5ff:ffff:ffff:ffff:ffff:ffff');
         equal(IPv6.broadcastAddressFromCIDR('2001:db9:f500::1/40'),   '2001:db9:f5ff:ffff:ffff:ffff:ffff:ffff');
-        equal(IPv6.broadcastAddressFromCIDR('2001:db9:f500::1%z/40'), '2001:db9:f5ff:ffff:ffff:ffff:ffff:ffff');
         equal(IPv6.broadcastAddressFromCIDR('2001:db8:f53a::1/128'),  '2001:db8:f53a::1');
     })
 })
