@@ -1,3 +1,8 @@
+### Unreleased
+
+- fix: reject IPv6 CIDR ranges containing a zone ID in `parseCIDR` and `IPv6.parseCIDR`
+
+
 ### 2.5.0 - 2026-08-04
 
 - remove `ipaddr.min.js`, end users must provide own minification/bundling
