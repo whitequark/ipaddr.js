@@ -102,7 +102,7 @@ v6.toString(); // => '2001:db8::1'
 <a name="ipaddrParseCIDR"></a>
 ### `ipaddr.parseCIDR(string)`
 
-Parses an IP address with a CIDR prefix length and returns a two-element array `[address, prefixLength]`. Throws if the input is not valid CIDR notation.
+Parses an IP address with a CIDR prefix length and returns a two-element array `[address, prefixLength]`. Throws if the input is not valid CIDR notation, including IPv6 ranges with a zone ID such as `fe80::1%eth0/128`.
 
 ```js
 const [addr, prefix] = ipaddr.parseCIDR('192.168.1.0/24');
@@ -445,7 +445,7 @@ ipaddr.IPv6.parse('::ffff:192.168.1.1').toString(); // => '::ffff:c0a8:101'
 <a name="ipv6-parsecidr"></a>
 #### `ipaddr.IPv6.parseCIDR(string)`
 
-Parses an IPv6 CIDR address and returns `[IPv6, prefixLength]`. Throws if the input is invalid.
+Parses an IPv6 CIDR address and returns `[IPv6, prefixLength]`. Throws if the input is invalid or contains a zone ID.
 
 ```js
 const [addr, prefix] = ipaddr.IPv6.parseCIDR('2001:db8::/32');
@@ -525,7 +525,7 @@ ipaddr.parse('2001:db8::1').isIPv4MappedAddress();        // => false
 <a name="ipv6-match"></a>
 #### `addr.match(other, cidrBits)` / `addr.match([address, cidrBits])`
 
-Returns `true` if the address falls within the given CIDR range.
+Returns `true` if the address falls within the given CIDR range. Matching compares only the address bits, so `fe80::1%eth0` matches `fe80::/64` regardless of its zone ID.
 
 ```js
 const addr = ipaddr.parse('2001:db8:1234::1');
