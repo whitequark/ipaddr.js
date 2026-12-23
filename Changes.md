@@ -1,6 +1,7 @@
 ### Unreleased
 
 - fix: reject IPv6 CIDR ranges containing a zone ID in `parseCIDR` and `IPv6.parseCIDR`
+- fix: copy the input array in the `IPv4` and `IPv6` constructors, so an address does not change when its input does
 
 
 ### 2.5.0 - 2026-08-04

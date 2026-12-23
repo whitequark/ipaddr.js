@@ -675,6 +675,27 @@ describe('ipaddr', () => {
     })
 
 
+    it('does not change an address when its input array changes later', () => {
+        const buffer = Buffer.from([10, 0, 0, 1]);
+        const fromBuffer = fromByteArray(buffer);
+        buffer.set([8, 8, 8, 8]);
+        equal(fromBuffer.toString(), '10.0.0.1');
+        equal(fromBuffer.range(), 'private');
+
+        const parts = [0xfd00, 0, 0, 0, 0, 0, 0, 1];
+        const fromParts = new IPv6(parts);
+        parts[0] = 0x2001;
+        equal(fromParts.toString(), 'fd00::1');
+    });
+
+    it('returns a new plain array from toByteArray for an address made from a Buffer', () => {
+        const addr = fromByteArray(Buffer.from([10, 0, 0, 1]));
+        const bytes = addr.toByteArray();
+        deepEqual(bytes, [10, 0, 0, 1]);
+        bytes[0] = 8;
+        equal(addr.toString(), '10.0.0.1');
+    });
+
     it('prefixLengthFromSubnetMask returns proper CIDR notation for standard IPv4 masks', () => {
         equal(IPv4.parse('255.255.255.255').prefixLengthFromSubnetMask(), 32);
         equal(IPv4.parse('255.255.255.254').prefixLengthFromSubnetMask(), 31);
