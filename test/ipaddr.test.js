@@ -23,6 +23,15 @@ describe('ipaddr', () => {
         throws(() => {
             new IPv4([8, 8, 8]);
         });
+        throws(() => {
+            new IPv4([192.5, 168, 1, 1]);
+        });
+        throws(() => {
+            new IPv4([null, 168, 1, 1]);
+        });
+        throws(() => {
+            fromByteArray([192, 168, 1, '1']);
+        });
     })
 
     it('converts IPv4 to string correctly', () => {
@@ -236,6 +245,12 @@ describe('ipaddr', () => {
         });
         throws(() => {
             fromByteArray([0, 0x100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+        });
+        throws(() => {
+            new IPv6([8193.5, 0xdb8, 0xf53a, 0, 0, 0, 0, 1]);
+        });
+        throws(() => {
+            new IPv6([0x20, 1.5, 0xd, 0xb8, 0xf5, 0x3a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
         });
     })
 
