@@ -681,6 +681,39 @@ describe('ipaddr', () => {
         throws(() => subnetMatch(address, { internal: [network, Infinity] }, 'external'));
     })
 
+    it('supports subnetMatch as an instance method on IPv4', () => {
+        const ranges = {
+            'private': [
+                IPv4.parseCIDR('10.0.0.0/8'),
+                IPv4.parseCIDR('192.168.0.0/16')
+            ],
+            loopback: IPv4.parseCIDR('127.0.0.0/8'),
+            v6only: IPv6.parseCIDR('2001:db8::/32')
+        };
+
+        equal(IPv4.parse('192.168.1.1').subnetMatch(ranges), 'private');
+        equal(IPv4.parse('127.0.0.1').subnetMatch(ranges), 'loopback');
+        equal(IPv4.parse('8.8.8.8').subnetMatch(ranges), 'unicast');
+        equal(IPv4.parse('8.8.8.8').subnetMatch(ranges, 'public'), 'public');
+        equal(IPv4.parse('8.8.8.8').subnetMatch({}, false), false);
+        throws(() => IPv4.parse('8.8.8.8').subnetMatch({ bad: [IPv4.parse('10.0.0.0'), 33] }));
+    })
+
+    it('supports subnetMatch as an instance method on IPv6', () => {
+        const ranges = {
+            documentation: IPv6.parseCIDR('2001:db8::/32'),
+            link: [IPv6.parseCIDR('fe80::/64')],
+            v4only: IPv4.parseCIDR('10.0.0.0/8')
+        };
+
+        equal(IPv6.parse('2001:db8::1').subnetMatch(ranges), 'documentation');
+        equal(IPv6.parse('fe80::1%eth0').subnetMatch(ranges), 'link');
+        equal(IPv6.parse('2607:f8b0::1').subnetMatch(ranges), 'unicast');
+        equal(IPv6.parse('2607:f8b0::1').subnetMatch(ranges, 'external'), 'external');
+        equal(IPv6.parse('2607:f8b0::1').subnetMatch({}, false), false);
+        throws(() => IPv6.parse('2001:db8::1').subnetMatch({ bad: [IPv6.parse('2001:db8::'), 129] }));
+    })
+
     it('is able to determine IP address type from byte array input', () => {
         equal(fromByteArray([0x7f, 0, 0, 1]).kind(), 'ipv4');
         equal(fromByteArray([0x20, 0x01, 0xd, 0xb8, 0xf5, 0x3a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]).kind(), 'ipv6');
