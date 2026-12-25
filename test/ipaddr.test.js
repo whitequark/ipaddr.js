@@ -337,6 +337,20 @@ describe('ipaddr', () => {
         equal(IPv6.isValid('fe80::1%'), false);
     })
 
+    it('refuses to construct an IPv6 address with an invalid zone ID', () => {
+        const parts = [0xfe80, 0, 0, 0, 0, 0, 0, 1];
+        // The constructor must not accept zone IDs that parse() rejects,
+        // otherwise toString() would produce an unparseable address.
+        throws(() => new IPv6(parts, 'eth 0'));
+        throws(() => new IPv6(parts, 'eth0/128'));
+        throws(() => new IPv6(parts, 'eth0%1'));
+        throws(() => new IPv6(parts, ''));
+        throws(() => new IPv6(parts, 123));
+        throws(() => new IPv6(parts, null));
+        equal(new IPv6(parts, 'eth0.100').toString(), 'fe80::1%eth0.100');
+        equal(parse(new IPv6(parts, 'br-lan').toString()).zoneId, 'br-lan');
+    })
+
     it('compresses a trailing zero run when a zoneIndex is present', () => {
         // The zone identifier (RFC 4007) is not part of the address and must
         // not prevent zero-run compression at the end of it (RFC 5952, 4.2.2).
