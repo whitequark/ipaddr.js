@@ -42,4 +42,7 @@ declare const ipv6: ipaddr.IPv6;
 export const members = [
 ${members.map((member) => `    ${member},`).join('\n')}
 ];
+
+// The IPv6 constructor takes an optional zone ID as its second argument.
+export const zoned = new ipaddr.IPv6([0xfe80, 0, 0, 0, 0, 0, 0, 1], 'eth0');
 `);
