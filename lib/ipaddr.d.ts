@@ -52,7 +52,7 @@ export class IPv6 extends IP {
     static parse(addr: string): IPv6;
     static parseCIDR(addr: string): [IPv6, number];
     static subnetMaskFromPrefixLength(prefix: number): IPv6;
-    constructor(parts: number[]);
+    constructor(parts: number[], zoneId?: string);
     parts: number[]
     zoneId?: string
 
