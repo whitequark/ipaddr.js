@@ -45,4 +45,10 @@ ${members.map((member) => `    ${member},`).join('\n')}
 
 // The IPv6 constructor takes an optional zone ID as its second argument.
 export const zoned = new ipaddr.IPv6([0xfe80, 0, 0, 0, 0, 0, 0, 1], 'eth0');
+
+// IP is a type-only interface for the common IPv4/IPv6 methods; there is
+// no IP value at runtime, so using it as a value must not type-check.
+export const common: ipaddr.IP = ipv4;
+// @ts-expect-error IP only refers to a type, not a runtime value
+export const ipValue = ipaddr.IP;
 `);

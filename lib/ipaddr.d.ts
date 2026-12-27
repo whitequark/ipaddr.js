@@ -7,7 +7,8 @@ export interface RangeList<T> {
 }
 
 // Common methods/properties for IPv4 and IPv6 classes.
-export class IP {
+// This is a type-only interface: there is no `IP` value at runtime.
+export interface IP {
     prefixLengthFromSubnetMask(): number | null;
     toByteArray(): number[];
     toNormalizedString(): string;
@@ -22,7 +23,7 @@ export function parseCIDR(mask: string): [IPv4 | IPv6, number];
 export function process(addr: string): IPv4 | IPv6;
 export function subnetMatch<L extends RangeList<IPv4 | IPv6>, D extends string = 'unicast'>(addr: IPv4 | IPv6, rangeList: L, defaultName?: D): keyof L | D;
 
-export class IPv4 extends IP {
+export class IPv4 implements IP {
     static broadcastAddressFromCIDR(addr: string): IPv4;
     static isIPv4(addr: string): boolean;
     static isValid(addr: string): boolean;
@@ -38,12 +39,15 @@ export class IPv4 extends IP {
 
     kind(): 'ipv4';
     match(what: IPv4 | IPv6 | [IPv4 | IPv6, number], bits?: number): boolean;
+    prefixLengthFromSubnetMask(): number | null;
     range(): IPv4Range;
     subnetMatch<L extends RangeList<IPv4>, D extends string = 'unicast'>(rangeList: L, defaultName?: D): keyof L | D;
+    toByteArray(): number[];
     toIPv4MappedAddress(): IPv6;
+    toNormalizedString(): string;
 }
 
-export class IPv6 extends IP {
+export class IPv6 implements IP {
     static broadcastAddressFromCIDR(addr: string): IPv6;
     static isIPv6(addr: string): boolean;
     static isValid(addr: string): boolean;
@@ -59,9 +63,12 @@ export class IPv6 extends IP {
     isIPv4MappedAddress(): boolean;
     kind(): 'ipv6';
     match(what: IPv4 | IPv6 | [IPv4 | IPv6, number], bits?: number): boolean;
+    prefixLengthFromSubnetMask(): number | null;
     range(): IPv6Range;
     subnetMatch<L extends RangeList<IPv6>, D extends string = 'unicast'>(rangeList: L, defaultName?: D): keyof L | D;
+    toByteArray(): number[];
     toFixedLengthString(): string;
     toIPv4Address(): IPv4;
+    toNormalizedString(): string;
     toRFC5952String(): string;
 }
