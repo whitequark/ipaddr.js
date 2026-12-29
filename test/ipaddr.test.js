@@ -188,6 +188,12 @@ describe('ipaddr', () => {
         equal(IPv4.isValidCIDRFourPartDecimal('192.168.1/24'), false);
     })
 
+    it('returns false for non-string input when checking the IPv4 CIDR format', () => {
+        for (const input of [undefined, null, 24, {}, []]) {
+            equal(IPv4.isValidCIDRFourPartDecimal(input), false);
+        }
+    })
+
     it('refuses to construct IPv4 address with trailing and leading zeros', () => {
         equal(IPv4.isValidFourPartDecimal('000000192.168.100.2'), false);
         equal(IPv4.isValidFourPartDecimal('192.0000168.100.2'), false);
