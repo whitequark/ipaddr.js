@@ -1,5 +1,6 @@
 import { ok, doesNotThrow, throws, equal, deepEqual } from 'node:assert';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 import { IPv4, IPv6, parseCIDR, parse, process, isValid, isValidCIDR, subnetMatch, fromByteArray } from '../lib/ipaddr.js';
 
@@ -671,6 +672,17 @@ describe('ipaddr', () => {
         equal(subnetMatch(new IPv4([1, 2, 4, 1]), rangelist, false), 'dual64');
         equal(subnetMatch(new IPv6([0x2001, 1, 2, 3, 0, 0, 0, 1]), rangelist, false), 'dual64');
     })
+
+    it('subnetMatch accepts range lists created in another realm', () => {
+        const ranges = runInNewContext('({ private: [[ten, 8], [oneNineTwo, 16]], loopback: [local, 8] })', {
+            ten: IPv4.parse('10.0.0.0'),
+            oneNineTwo: IPv4.parse('192.168.0.0'),
+            local: IPv4.parse('127.0.0.0'),
+        });
+        equal(subnetMatch(IPv4.parse('192.168.1.1'), ranges), 'private');
+        equal(subnetMatch(IPv4.parse('127.0.0.1'), ranges), 'loopback');
+        equal(subnetMatch(IPv4.parse('8.8.8.8'), ranges), 'unicast');
+    });
 
     it('subnetMatch rejects invalid CIDR prefix lengths', () => {
         const address = IPv4.parse('8.8.8.8');

@@ -3,6 +3,7 @@
 - fix: reject IPv6 CIDR ranges containing a zone ID in `parseCIDR` and `IPv6.parseCIDR`
 - fix: copy the input array in the `IPv4` and `IPv6` constructors, so an address does not change when its input does
 - fix: reject non-integer octets and parts in the `IPv4` and `IPv6` constructors
+- fix: accept range lists created in another realm in `subnetMatch`
 
 
 ### 2.5.0 - 2026-08-04
