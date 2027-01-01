@@ -43,6 +43,12 @@ export const members = [
 ${members.map((member) => `    ${member},`).join('\n')}
 ];
 
+// Byte arrays include Uint8Array and its Node.js Buffer subclass.
+export const bytes4 = ipaddr.fromByteArray(new Uint8Array(4));
+export const bytes6 = ipaddr.fromByteArray(new Uint8Array(16));
+export const addr4 = new ipaddr.IPv4(new Uint8Array(4));
+export const addr6 = new ipaddr.IPv6(new Uint8Array(16));
+
 // The IPv6 constructor takes an optional zone ID as its second argument.
 export const zoned = new ipaddr.IPv6([0xfe80, 0, 0, 0, 0, 0, 0, 1], 'eth0');
 

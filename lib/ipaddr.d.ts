@@ -15,7 +15,7 @@ export interface IP {
     toString(): string;
 }
 
-export function fromByteArray(bytes: number[]): IPv4 | IPv6;
+export function fromByteArray(bytes: number[] | Uint8Array): IPv4 | IPv6;
 export function isValid(addr: string): boolean;
 export function isValidCIDR(addr: string): boolean;
 export function parse(addr: string): IPv4 | IPv6;
@@ -34,7 +34,7 @@ export class IPv4 implements IP {
     static parse(addr: string): IPv4;
     static parseCIDR(addr: string): [IPv4, number];
     static subnetMaskFromPrefixLength(prefix: number): IPv4;
-    constructor(octets: number[]);
+    constructor(octets: number[] | Uint8Array);
     octets: number[]
 
     kind(): 'ipv4';
@@ -56,7 +56,7 @@ export class IPv6 implements IP {
     static parse(addr: string): IPv6;
     static parseCIDR(addr: string): [IPv6, number];
     static subnetMaskFromPrefixLength(prefix: number): IPv6;
-    constructor(parts: number[], zoneId?: string);
+    constructor(parts: number[] | Uint8Array, zoneId?: string);
     parts: number[]
     zoneId?: string
 
