@@ -551,12 +551,16 @@ describe('ipaddr', () => {
         equal(parse('8.8.8.8').kind(), 'ipv4');
         equal(parse('2001:db8:3312::1').kind(), 'ipv6');
         equal(parse('2001:db8:3312::1%z').kind(), 'ipv6');
+        equal(parse(new String('1.2.3.4')).kind(), 'ipv4');
     })
 
     it('throws an error if tried to parse an invalid address', () => {
         throws(() => {
             parse('::some.nonsense');
         });
+        throws(() => {
+            parse(null);
+        }, { message: 'ipaddr: the address has neither IPv6 nor IPv4 format' });
     })
 
     it('correctly processes IPv4-mapped addresses', () => {
